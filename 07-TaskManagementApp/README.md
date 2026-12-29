@@ -104,3 +104,23 @@ In this part, we refine our CRUD endpoints to follow cleaner backend practices:
 4. **Always type-hint `db: Session`** — Explicitly typing the database dependency gives better editor autocomplete, catches mistakes early, and makes the code easier to read.
 
 > **Heads-up:** In `controllers.py`, `get_one_task`, `update_task`, and `delete_task` still return `{"status": ...}` wrapper dicts from earlier steps, which won't match `response_model=TaskResponseSchema` / `None` unless they return the task object (or `None` for delete) directly. Also check `PUT /tasks/update_task/{task_id}`—it normally returns `200 OK` rather than `201 Created`.
+
+
+Lecture 14 video 15 FastAPI Authentication & Authorization - JWT & Security Guide
+
+Basic theory on:
+what is authentication, authentication flow, register user, login user, validate user
+
+first we have to register the user.
+1. username
+2. password, encrypted hashed password.
+3. email
+4. name
+5. mobile
+
+Login of the user:
+validate username
+validate password
+genereate jwt token
+
+jwt token is then send as response token to frontend so that the jwt token is then attached when the other api is called and token is validated as well.
