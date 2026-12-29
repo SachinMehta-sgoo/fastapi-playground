@@ -4,13 +4,14 @@ from src.tasks.models import TaskModel
 from fastapi import HTTPException
 
 
+# Creates a new task row in PostgreSQL and returns it.
 def create_task(body:TaskSchema, db:Session):
-    data = body.model_dump()
+    data = body.model_dump()  # Convert Pydantic model to a Python dict
     new_task = TaskModel(title = data["title"], description = data["description"], is_completed = data["is_completed"])
 
-    db.add(new_task)
-    db.commit()
-    db.refresh(new_task)
+    db.add(new_task)      # Stage the new row for insert
+    db.commit()           # Save changes to the database
+    db.refresh(new_task)  # Reload row from DB (fills in the generated id)
 
     # return{
     #     "status": "Task Created Successfully",

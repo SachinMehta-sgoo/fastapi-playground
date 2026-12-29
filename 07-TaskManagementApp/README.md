@@ -49,10 +49,16 @@ In this part, we define our first database table as a Python class using **SQLAl
 > **Tip:** Importing the model before calling `create_all(engine)` is required—otherwise SQLAlchemy won't know the table exists.
 
 
-Lecture 09, video 10 10 Create POST Endpoint with Database - Insert Data in FastAPI
-First of all comment the line in main.py file to create the empty schema in database
+## Part 3 — Create POST Endpoint (Insert Data)
 
-Now, inside the tasks we need to create controller, router
+In this part, we add the `POST /tasks/create` endpoint to save a new task in PostgreSQL.
+
+1. Keep `Base.metadata.create_all(engine)` commented out in `main.py` once the empty table is created.
+2. **`src/tasks/controllers.py` (`create_task`)** — Converts the validated `TaskSchema` to a dict with `model_dump()`, creates a `TaskModel` object, and runs the 3 standard SQLAlchemy write steps:
+   - `db.add(new_task)` — Stage the row to be inserted.
+   - `db.commit()` — Save it to PostgreSQL.
+   - `db.refresh(new_task)` — Reload it from the DB so generated fields like `id` are populated.
+3. **`src/tasks/router.py` (`POST /tasks/create`)** — Injects a DB session with `Depends(get_db)` and calls `controllers.create_task(body, db)`.
 
 
 Lecture 10, video 11 Create GET Endpoint with Database - Fetch Data in FastAPI
