@@ -42,6 +42,7 @@ def get_one_task(task_id: int, db: Session):
     }
 
 
+# Updates an existing task by ID. Raises 404 if not found.
 def update_task(body:TaskSchema, task_id: int, db: Session):
     one_task = db.query(TaskModel).get(task_id)
     if not one_task:
@@ -51,13 +52,14 @@ def update_task(body:TaskSchema, task_id: int, db: Session):
     # one_task.description = body.description
     # one_task.is_completed = body.is_completed
 
+    # Update every field from the request body on the DB object.
     body = body.model_dump()
     for field, value in body.items():
         setattr(one_task, field, value)
 
     db.add(one_task)
-    db.commit()
-    db.refresh(one_task)
+    db.commit()           # Save updated values to the database
+    db.refresh(one_task)  # Reload the updated row from DB
 
     return {
         "status": "Task Updated Successfully",
@@ -65,14 +67,14 @@ def update_task(body:TaskSchema, task_id: int, db: Session):
     }
 
 
+# Deletes a task by ID. Raises 404 if not found.
 def delete_task(task_id: int, db: Session):
     one_task = db.query(TaskModel).get(task_id)
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
 
-
-    db.delete(one_task)
-    db.commit()
+    db.delete(one_task)  # Mark the row for deletion
+    db.commit()          # Permanently remove it from the database
 
     return {
         "status": "Task Deleted Successfully"
