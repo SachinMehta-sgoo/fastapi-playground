@@ -1,21 +1,40 @@
-lecture 07, video no 8. Connect PostgreSQL Database with FastAPI using SQLAlchemy
+# Task Management App
 
-First I have installed postgressql in my local wsl and pgadmin4 for gui
-Create the DB and connect on gui
+## Part 1 — Connect PostgreSQL with SQLAlchemy
+
+In this part, we connect FastAPI to a local **PostgreSQL** database using **SQLAlchemy** and load the connection string safely from a `.env` file via `pydantic-settings`.
+
+### 1. Create the Database & User (PostgreSQL)
+
+After installing PostgreSQL (e.g., in WSL or locally) and connecting via **pgAdmin 4**, run:
+
+```sql
 -- Create a database
 CREATE DATABASE fastapi_db;
 
--- Create a separate application user
+-- Create a separate application user (avoid using the default superuser)
 CREATE USER fastapi_user WITH PASSWORD 'YourStrongPassword';
 
 -- Give the application user access to the database
 GRANT ALL PRIVILEGES ON DATABASE fastapi_db TO fastapi_user;
+```
 
-Afte the connection is done, go to .env file and create the env:
+### 2. Configure `.env`
+
+Add your connection string to `.env` (never commit real passwords to Git):
+
+```env
 DB_CONNECTION="postgresql://username:password@hostname:5432/database_name"
+```
 
-so in this part, 
-created the settings.py and db.py and created the basic connection with the database
+### 3. Files Added in This Part
+
+- **`src/utils/settings.py`** — Loads and validates `DB_CONNECTION` from `.env` using `BaseSettings` (`pydantic-settings`). Uses `extra="ignore"` so unrelated env variables don't cause startup errors.
+- **`src/utils/db.py`** — Sets up the SQLAlchemy layer:
+  - `Base = declarative_base()` — Parent class for all database models.
+  - `engine = create_engine(...)` — Manages the PostgreSQL connection pool.
+  - `LocalSession = sessionmaker(bind=engine)` — Factory for creating DB sessions.
+  - `get_db()` — FastAPI dependency (`try / yield / finally`) that opens one session per request and always closes it afterward, even if an error occurs.
 
 
 
