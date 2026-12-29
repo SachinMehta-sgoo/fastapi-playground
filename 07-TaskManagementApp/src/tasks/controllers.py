@@ -20,8 +20,9 @@ def create_task(body:TaskSchema, db:Session):
     return new_task
 
 
+# Fetches and returns all task rows from PostgreSQL.
 def get_tasks(db:Session):
-    tasks = db.query(TaskModel).all()
+    tasks = db.query(TaskModel).all()  # Runs: SELECT * FROM users_tasks
     # return {
     #     "status": "All Tasks",
     #     "data": tasks

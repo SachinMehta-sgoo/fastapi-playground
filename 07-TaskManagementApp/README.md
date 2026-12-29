@@ -61,9 +61,12 @@ In this part, we add the `POST /tasks/create` endpoint to save a new task in Pos
 3. **`src/tasks/router.py` (`POST /tasks/create`)** — Injects a DB session with `Depends(get_db)` and calls `controllers.create_task(body, db)`.
 
 
-Lecture 10, video 11 Create GET Endpoint with Database - Fetch Data in FastAPI
+## Part 4 — Create GET Endpoint (Fetch All Tasks)
 
-create the get_data functions in controller and created the route for that in router.py
+In this part, we add the `GET /tasks/all_tasks` endpoint to fetch all saved tasks from PostgreSQL.
+
+- **`src/tasks/controllers.py` (`get_tasks`)** — Runs `db.query(TaskModel).all()` (equivalent to `SELECT * FROM users_tasks`) and returns the list of tasks.
+- **`src/tasks/router.py` (`GET /tasks/all_tasks`)** — Injects a DB session with `Depends(get_db)` and calls `controllers.get_tasks(db)`.
 
 Lecture 11, video 12 12 FastAPI GET Endpoint - Fetch Specific Record from Database by ID
 
