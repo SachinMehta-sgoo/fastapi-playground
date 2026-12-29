@@ -30,8 +30,9 @@ def get_tasks(db:Session):
     return tasks
 
 
+# Fetches one task by its ID. Raises 404 if the task does not exist.
 def get_one_task(task_id: int, db: Session):
-    one_task = db.query(TaskModel).get(task_id)
+    one_task = db.query(TaskModel).get(task_id)  # Look up row by primary key
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
 

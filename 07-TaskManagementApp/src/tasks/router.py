@@ -20,6 +20,7 @@ def get_all_tasks(db:Session = Depends(get_db)):
     return controllers.get_tasks(db)
 
 
+# GET /tasks/one_task/{task_id} — returns a single task by ID (404 if missing).
 @task_routes.get("/one_task/{task_id}", response_model=TaskResponseSchema, status_code=status.HTTP_200_OK)
 def get_one_task(task_id:int, db:Session = Depends(get_db)):
     return controllers.get_one_task(task_id, db)
