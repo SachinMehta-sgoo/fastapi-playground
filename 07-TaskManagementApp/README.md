@@ -106,21 +106,78 @@ In this part, we refine our CRUD endpoints to follow cleaner backend practices:
 > **Heads-up:** In `controllers.py`, `get_one_task`, `update_task`, and `delete_task` still return `{"status": ...}` wrapper dicts from earlier steps, which won't match `response_model=TaskResponseSchema` / `None` unless they return the task object (or `None` for delete) directly. Also check `PUT /tasks/update_task/{task_id}`—it normally returns `200 OK` rather than `201 Created`.
 
 
-Lecture 14 video 15 FastAPI Authentication & Authorization - JWT & Security Guide
+## Part 8 — Authentication & Authorization (JWT Theory)
 
-Basic theory on:
-what is authentication, authentication flow, register user, login user, validate user
+In this part, we cover the theory behind securing FastAPI endpoints using **JWT (JSON Web Tokens)** before implementing it in code.
 
-first we have to register the user.
-1. username
-2. password, encrypted hashed password.
-3. email
-4. name
-5. mobile
+### Authentication vs. Authorization
 
-Login of the user:
-validate username
-validate password
-genereate jwt token
+- **Authentication (AuthN):** Verifies *who* the user is (e.g., logging in with a username and password).
+- **Authorization (AuthZ):** Verifies *what* the authenticated user is allowed to do (e.g., accessing only their own tasks).
 
-jwt token is then send as response token to frontend so that the jwt token is then attached when the other api is called and token is validated as well.
+### Authentication Flow
+
+1. **Register User**
+   Collect the user's details and save them to the database:
+   - `username`
+   - `password` — **never store plain text**; store a one-way **hashed** password (hashing, not encryption, since passwords shouldn't be reversible).
+   - `email`
+   - `name`
+   - `mobile`
+
+2. **Login User**
+   - Validate that the `username` exists.
+   - Verify the incoming `password` against the stored hashed password.
+   - Generate a signed **JWT token** and return it in the response.
+
+3. **Validate User (Protected APIs)**
+   - The frontend stores the JWT and attaches it to future requests (typically in the `Authorization: Bearer <token>` header).
+   - FastAPI validates the token's signature and expiration before allowing access to protected routes.
+
+```mermaid
+flowchart LR
+    A[Register User] --> B[Store Hashed Password]
+    B --> C[Login Request]
+    C --> D{Valid Credentials?}
+    D -- Yes --> E[Issue JWT Token]
+    E --> F["Client Calls API (Bearer Token)"]
+    F --> G[Validate JWT]
+    G --> H[Allow Access]
+```
+
+> **Key takeaway:** Once the user logs in and receives a JWT, the server doesn't need to re-check their password on every request—it simply verifies the token.
+
+## Part 9 — User Registration & Password Hashing
+
+In this part, we set up the `src/user/` module and build the `POST /user/register` endpoint with password hashing using `pwdlib`.
+
+### Files Added in This Part
+
+- **`src/user/models.py`** — Defines `UserModel`, mapped to the `user_table` table in PostgreSQL with columns `id`, `name`, `username`, `hash_password`, `email`, and `mobile`.
+- **`src/user/dtos.py`** — Separates request and response schemas:
+  - `UserSchema` — Validates incoming registration data (includes `password`).
+  - `UserResponseSchema` — Controls what is sent back (excludes `password` so sensitive data never leaks).
+- **`src/user/controllers.py`** — Sets up `PasswordHash.recommended()` from `pwdlib` and `get_password_hash()` to convert plain-text passwords into one-way hashes.
+- **`src/user/router.py`** — Exposes `POST /user/register` with `prefix="/user"`, `response_model=UserResponseSchema`, and `status_code=201 Created`.
+- **`main.py`** — Imports `UserModel` (so `create_all(engine)` creates `user_table`) and registers `user_routes` with `app.include_router(user_routes)`.
+
+## Part 10 — User Registration Validation & Saving to DB
+
+In this part, we complete the `register` controller in `src/user/controllers.py` by validating duplicate user fields and storing the new user in PostgreSQL.
+
+### 1. Duplicate Checks (Error Handling)
+
+Before creating a user, we query `user_table` and raise `HTTPException(400, ...)` if any unique field is already taken:
+
+- **Username validation** — Rejects duplicate `username` (`"Username Already Exists"`).
+- **Email validation** — Rejects duplicate `email` (`"Email Already Exists"`).
+- **Mobile validation** — Rejects duplicate `mobile` (`"Mobile Number Already Exists"`).
+
+### 2. Hash & Save to PostgreSQL
+
+1. Hash `body.password` using `get_password_hash(body.password)`.
+2. Build a `UserModel` object with the hashed password (`hash_password`).
+3. Persist it using `db.add(new_user)`, `db.commit()`, and `db.refresh(new_user)`.
+4. Return `new_user`, filtered automatically through `UserResponseSchema` (so `hash_password` is never returned).
+
+> **Tip (Production Best Practice):** In addition to checking duplicates in Python, add `unique=True` to `username`, `email`, and `mobile` in `UserModel`. Database-level unique constraints prevent duplicate accounts even if two requests arrive at the exact same moment.
