@@ -68,10 +68,20 @@ In this part, we add the `GET /tasks/all_tasks` endpoint to fetch all saved task
 - **`src/tasks/controllers.py` (`get_tasks`)** — Runs `db.query(TaskModel).all()` (equivalent to `SELECT * FROM users_tasks`) and returns the list of tasks.
 - **`src/tasks/router.py` (`GET /tasks/all_tasks`)** — Injects a DB session with `Depends(get_db)` and calls `controllers.get_tasks(db)`.
 
-Lecture 11, video 12 12 FastAPI GET Endpoint - Fetch Specific Record from Database by ID
+## Part 5 — Fetch a Single Task by ID
 
-Studied about some of the most commonly Used http status codes, 200, 4XX, 5XX
-Also, created one controller one_task and its respective route in router.py
+In this part, we add the `GET /tasks/one_task/{task_id}` endpoint to fetch one task by its ID and handle missing records with a `404` error.
+
+- **`src/tasks/controllers.py` (`get_one_task`)** — Looks up the row by primary key with `db.query(TaskModel).get(task_id)`. If not found, raises `HTTPException(404, detail="Task ID is incorrect")`.
+- **`src/tasks/router.py` (`GET /tasks/one_task/{task_id}`)** — Reads `task_id` from the URL path and calls `controllers.get_one_task(task_id, db)`.
+
+### Common HTTP Status Codes
+
+| Group | Meaning           | Common examples                                  |
+| ----- | ----------------- | ------------------------------------------------ |
+| `2xx` | Success           | `200 OK`, `201 Created`, `204 No Content`        |
+| `4xx` | Client error      | `400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `422 Validation Error` |
+| `5xx` | Server error      | `500 Internal Server Error`                      |
 
 Lecture 12, video 13 FastAPI Update & Delete Records - Complete CRUD Operations
 
