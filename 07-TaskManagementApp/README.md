@@ -94,9 +94,13 @@ In this part, we complete CRUD by adding **Update (`PUT`)** and **Delete (`DELET
   - `controllers.py` (`delete_task`) — Fetches the task (or raises `404`), then runs `db.delete(one_task)` and `db.commit()` to remove it from PostgreSQL.
   - `router.py` — Takes `task_id` from the path and calls `controllers.delete_task(task_id, db)`.
 
-Lecture 13, video 14 Production-Ready FastAPI - Improve Endpoints & Best Practices
+## Part 7 — Improve Endpoints & Best Practices
 
-1. Delete function should return None as a best practise.
-2. Instead of sending/returning the message as a string, we should send a http status code as a best practise
-3. We can also define a dtos for our route paths. For example we are sending full list, but we dont want that it should return all of them. For exaple username and password. the user send both, but password will not be send as response.
-4. Always define the type of db i.e., session
+In this part, we refine our CRUD endpoints to follow cleaner backend practices:
+
+1. **Return `None` on `DELETE` with `204 No Content`** — After deleting a record, return no body (`response_model=None`, `status_code=status.HTTP_204_NO_CONTENT`).
+2. **Use HTTP status codes instead of string messages** — Let `200`, `201`, `204`, and `404` communicate success or failure instead of returning `{"status": "..."}` with `200 OK` everywhere.
+3. **Separate request and response DTOs (`src/tasks/dtos.py`)** — Use `TaskSchema` for incoming data and `TaskResponseSchema` (via `response_model=...`) for outgoing data. This ensures internal or sensitive fields (like a user's password) are never accidentally sent back in a response.
+4. **Always type-hint `db: Session`** — Explicitly typing the database dependency gives better editor autocomplete, catches mistakes early, and makes the code easier to read.
+
+> **Heads-up:** In `controllers.py`, `get_one_task`, `update_task`, and `delete_task` still return `{"status": ...}` wrapper dicts from earlier steps, which won't match `response_model=TaskResponseSchema` / `None` unless they return the task object (or `None` for delete) directly. Also check `PUT /tasks/update_task/{task_id}`—it normally returns `200 OK` rather than `201 Created`.
