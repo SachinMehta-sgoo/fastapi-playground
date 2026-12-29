@@ -39,9 +39,14 @@ DB_CONNECTION="postgresql://username:password@hostname:5432/database_name"
 
 
 
-Lecture 08, video no 9. FastAPI Database Models - Create Tables with SQLAlchemy ORM
+## Part 2 — Create Database Models (SQLAlchemy ORM)
 
-Created the first task model and simply just imported that in the main.py
+In this part, we define our first database table as a Python class using **SQLAlchemy ORM**.
+
+- **`src/tasks/models.py`** — Defines `TaskModel`, which maps to the `users_tasks` table in PostgreSQL with columns `id` (primary key), `title`, `description`, and `is_completed` (defaults to `False`).
+- **`main.py`** — Imports `TaskModel` so SQLAlchemy registers the table, and calls `Base.metadata.create_all(engine)` to create the table in PostgreSQL if it doesn't exist yet.
+
+> **Tip:** Importing the model before calling `create_all(engine)` is required—otherwise SQLAlchemy won't know the table exists.
 
 
 Lecture 09, video 10 10 Create POST Endpoint with Database - Insert Data in FastAPI
