@@ -83,10 +83,16 @@ In this part, we add the `GET /tasks/one_task/{task_id}` endpoint to fetch one t
 | `4xx` | Client error      | `400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `422 Validation Error` |
 | `5xx` | Server error      | `500 Internal Server Error`                      |
 
-Lecture 12, video 13 FastAPI Update & Delete Records - Complete CRUD Operations
+## Part 6 — Update & Delete Tasks (Complete CRUD)
 
-first we are going to create one controller for update in db and then its corresponding route in router.
-second we are going to create one controller for delete in db and then its corresponding route in router.
+In this part, we complete CRUD by adding **Update (`PUT`)** and **Delete (`DELETE`)** endpoints for tasks.
+
+- **Update (`PUT /tasks/update_task/{task_id}`)**
+  - `controllers.py` (`update_task`) — Fetches the task (or raises `404`), loops through `body.model_dump()` using `setattr()` to update each field, then runs `db.add`, `db.commit`, and `db.refresh`.
+  - `router.py` — Takes `task_id` from the path and the updated body as `TaskSchema`.
+- **Delete (`DELETE /tasks/delete_task/{task_id}`)**
+  - `controllers.py` (`delete_task`) — Fetches the task (or raises `404`), then runs `db.delete(one_task)` and `db.commit()` to remove it from PostgreSQL.
+  - `router.py` — Takes `task_id` from the path and calls `controllers.delete_task(task_id, db)`.
 
 Lecture 13, video 14 Production-Ready FastAPI - Improve Endpoints & Best Practices
 
