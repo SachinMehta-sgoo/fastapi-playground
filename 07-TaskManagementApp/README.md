@@ -124,3 +124,20 @@ validate password
 genereate jwt token
 
 jwt token is then send as response token to frontend so that the jwt token is then attached when the other api is called and token is validated as well.
+
+Lecture 15 video 16 User Registration in FastAPI - Sign Up with Password Hashing | Tutorial #fastapi
+
+For this, create the models, dtos, router and controller under the user.
+
+
+Lecture 16 video 17 User Registration Part 2 - Advanced Validation & Error Handling
+
+In the above lesson we just implemented on how to store the user details. We were not storing in db.
+
+Now, we have to do that but before that:
+we need to check:
+1. username validation
+2. email validation
+3. mobile validation
+
+and also completed the controller
