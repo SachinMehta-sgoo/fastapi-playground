@@ -1,5 +1,5 @@
 [project]
-name = "fastapi-basics"
+name = "installation"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fastapi-basics = "fastapi_basics:main"
+installation = "installation:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
