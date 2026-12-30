@@ -8,6 +8,9 @@ class Settings(BaseSettings):
 
     # PostgreSQL URL: postgresql://user:password@host:port/database_name
     DB_CONNECTION: str
+    SECRET_KEY: str
+    ALGORITHM: str
+    EXP_TIME: int
 
 
 # Use this object anywhere you need a setting from .env.

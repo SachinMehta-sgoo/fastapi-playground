@@ -141,3 +141,24 @@ we need to check:
 3. mobile validation
 
 and also completed the controller
+
+Lecture 17 video 18 Build Login API with JWT Tokens - User Authentication in FastAPI
+
+Create the controller for the login page. Secondly, Create its class in dtos and router as well
+
+Also, implemented the jwt token.
+
+Lecture 18 Token-Based Authentication - Secure API Endpoints in FastAPI
+
+Validate token.
+token is sent using headers.
+also encrypted using secret
+added the expiry as well
+
+
+Lecture 19 video 20 Create Protected Routes - Secure Endpoints with Authentication in FastAPI
+
+Now, we want if our user is not logged in it should not edit or update any task.
+so now we are going to create the helper function for this and add this dependency in the particular route
+
+after creating this dependency we added that in all the routes associated in tasks
