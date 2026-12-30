@@ -1,19 +1,19 @@
-from fastapi import FastAPI
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 from typing import List
+from src.utils.settings import settings
 
-# SMTP connection settings for sending emails (use .env via settings in production)
+# SMTP connection settings loaded from .env via pydantic-settings
 conf = ConnectionConfig(
-    MAIL_USERNAME = "fastapi@gmail.com",
-    MAIL_PASSWORD = "app_password",
-    MAIL_FROM = "fastapi@email.com",
-    MAIL_PORT = 587,
-    MAIL_SERVER = "smtp.gmail.com",
-    MAIL_FROM_NAME="FastAPI Learning",
-    MAIL_STARTTLS = True,
-    MAIL_SSL_TLS = False,
-    USE_CREDENTIALS = True,
-    VALIDATE_CERTS = True
+    MAIL_USERNAME=settings.MAIL_USERNAME,
+    MAIL_PASSWORD=settings.MAIL_PASSWORD,
+    MAIL_FROM=settings.MAIL_FROM,
+    MAIL_PORT=settings.MAIL_PORT,
+    MAIL_SERVER=settings.MAIL_SERVER,
+    MAIL_FROM_NAME=settings.MAIL_FROM_NAME,
+    MAIL_STARTTLS=settings.MAIL_STARTTLS,
+    MAIL_SSL_TLS=settings.MAIL_SSL_TLS,
+    USE_CREDENTIALS=settings.USE_CREDENTIALS,
+    VALIDATE_CERTS=settings.VALIDATE_CERTS,
 )
 
 # Sends an HTML registration confirmation email to the provided recipient list

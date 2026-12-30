@@ -12,6 +12,17 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str
     EXP_TIME: int
+    # Email (SMTP) configuration used by fastapi-mail
+    MAIL_USERNAME: str
+    MAIL_PASSWORD: str
+    MAIL_FROM: str
+    MAIL_PORT: int = 587
+    MAIL_SERVER: str = "smtp.gmail.com"
+    MAIL_FROM_NAME: str = "FastAPI Learning"
+    MAIL_STARTTLS: bool = True
+    MAIL_SSL_TLS: bool = False
+    USE_CREDENTIALS: bool = True
+    VALIDATE_CERTS: bool = True
 
 
 # Use this object anywhere you need a setting from .env.

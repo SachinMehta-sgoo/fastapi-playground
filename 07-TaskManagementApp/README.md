@@ -304,7 +304,6 @@ In this part, we connect task CRUD operations to the authenticated user so each 
 
 > **Heads-up:** In the current `src/tasks/controllers.py`:
 > - `update_task` and `delete_task` accept `user: UserModel`, but do not yet check `if one_task.user_id != user.id:` to raise `HTTPException(403, ...)` (or `401`).
-> - `get_one_task(task_id, db)` does not yet accept `user` or filter by `user_id`, so any logged-in user can still fetch another user's task by ID.
 > - `delete_task` has a minor type-hint typo: `one_task: UserModel` instead of `one_task: TaskModel`.
 
 ## Part 16 — Sending Emails with `fastapi-mail`
@@ -321,7 +320,7 @@ In this part, we add email support using **`fastapi-mail`** to send a confirmati
 
 > **Heads-up:**
 > - `fastapi-mail` is not currently listed in `pyproject.toml`, so run `uv add fastapi-mail` in a fresh environment.
-> - `src/utils/main.py` uses placeholder SMTP credentials (`fastapi@gmail.com` / `app_password`). In a real app, move them into `.env` and load them via `src/utils/settings.py`—never commit real passwords.
+> - Email/SMTP settings are loaded from `.env` via `src/utils/settings.py`—see `.env.example` for the required `MAIL_*` keys (`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`). Never commit real passwords.
 > - In the current codebase, `await send_email([new_user.email])` is commented out in favor of `BackgroundTasks` (covered in the next part).
 
 

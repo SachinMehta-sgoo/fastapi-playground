@@ -22,10 +22,10 @@ def get_all_tasks(db:Session = Depends(get_db), user: UserModel = Depends(is_aut
     return controllers.get_tasks(db, user)
 
 
-# GET /tasks/one_task/{task_id} — returns a single task by ID (404 if missing).
+# GET /tasks/one_task/{task_id} — returns a single task owned by the logged-in user (404 if missing).
 @task_routes.get("/one_task/{task_id}", response_model=TaskResponseSchema, status_code=status.HTTP_200_OK)
 def get_one_task(task_id:int, db:Session = Depends(get_db), user: UserModel = Depends(is_authenticated)):
-    return controllers.get_one_task(task_id, db)
+    return controllers.get_one_task(task_id, db, user)
 
 # PUT /tasks/update_task/{task_id} — updates an existing task by ID.
 @task_routes.put("/update_task/{task_id}", response_model=TaskResponseSchema, status_code=status.HTTP_201_CREATED)
