@@ -2,12 +2,13 @@ from src.tasks.dtos import TaskSchema
 from sqlalchemy.orm import Session
 from src.tasks.models import TaskModel
 from fastapi import HTTPException
+from src.user.models import UserModel
 
 
 # Creates a new task row in PostgreSQL and returns it.
-def create_task(body:TaskSchema, db:Session):
+def create_task(body:TaskSchema, db:Session, user:UserModel):
     data = body.model_dump()  # Convert Pydantic model to a Python dict
-    new_task = TaskModel(title = data["title"], description = data["description"], is_completed = data["is_completed"])
+    new_task = TaskModel(title = data["title"], description = data["description"], is_completed = data["is_completed"], user_id = user.id)
 
     db.add(new_task)      # Stage the new row for insert
     db.commit()           # Save changes to the database
@@ -21,8 +22,8 @@ def create_task(body:TaskSchema, db:Session):
 
 
 # Fetches and returns all task rows from PostgreSQL.
-def get_tasks(db:Session):
-    tasks = db.query(TaskModel).all()  # Runs: SELECT * FROM users_tasks
+def get_tasks(db:Session, user:UserModel):
+    tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()  # Runs: SELECT * FROM users_tasks
     # return {
     #     "status": "All Tasks",
     #     "data": tasks
@@ -43,8 +44,8 @@ def get_one_task(task_id: int, db: Session):
 
 
 # Updates an existing task by ID. Raises 404 if not found.
-def update_task(body:TaskSchema, task_id: int, db: Session):
-    one_task = db.query(TaskModel).get(task_id)
+def update_task(body:TaskSchema, task_id: int, db: Session, user: UserModel):
+    one_task:TaskModel = db.query(TaskModel).get(task_id)
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
 
@@ -68,8 +69,8 @@ def update_task(body:TaskSchema, task_id: int, db: Session):
 
 
 # Deletes a task by ID. Raises 404 if not found.
-def delete_task(task_id: int, db: Session):
-    one_task = db.query(TaskModel).get(task_id)
+def delete_task(task_id: int, db: Session, user: UserModel):
+    one_task:UserModel = db.query(TaskModel).get(task_id)
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
 
