@@ -1,4 +1,5 @@
 from logging.config import fileConfig
+# Import models so SQLAlchemy registers all tables on Base.metadata for autogenerate.
 from src.utils.settings import settings
 from src.user.models import UserModel
 from src.tasks.models import TaskModel
@@ -17,6 +18,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+# Load the database URL from .env settings instead of hardcoding it in alembic.ini.
 config.set_main_option("sqlalchemy.url", settings.DB_CONNECTION)
 # add your model's MetaData object here
 # for 'autogenerate' support
