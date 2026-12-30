@@ -181,3 +181,46 @@ Before creating a user, we query `user_table` and raise `HTTPException(400, ...)
 4. Return `new_user`, filtered automatically through `UserResponseSchema` (so `hash_password` is never returned).
 
 > **Tip (Production Best Practice):** In addition to checking duplicates in Python, add `unique=True` to `username`, `email`, and `mobile` in `UserModel`. Database-level unique constraints prevent duplicate accounts even if two requests arrive at the exact same moment.
+
+
+## Part 11 — User Login API with JWT Tokens
+
+In this part, we build the `POST /user/login` endpoint to verify a user's credentials and issue a signed **JWT (JSON Web Token)** for authentication.
+
+### Files Updated in This Part
+
+- **`src/user/dtos.py`** — Adds `LoginSchema` with `username` and `password` to validate incoming login requests.
+- **`src/user/controllers.py`** — Adds:
+  - `verify_password(plain_password, hashed_password)` — Uses `password_hash.verify()` (`pwdlib` / Argon2) to compare the plain-text password against the stored hash.
+  - `login_user(body, db)` — Finds the user by `username`, verifies the password (raising `401 Unauthorized` if either fails), calculates an expiration time using `settings.EXP_TIME`, signs a JWT containing `{"_id": user.id, "exp": exp_time}` with `settings.SECRET_KEY` and `settings.ALGORITHM`, and returns `{"token": token}`.
+- **`src/user/router.py`** — Exposes `POST /user/login` (`200 OK`), calling `controllers.login_user(body, db)`.
+- **`src/utils/settings.py`** — Loads the JWT configuration from `.env`: `SECRET_KEY`, `ALGORITHM`, and `EXP_TIME` (in minutes).
+
+> **Tip:** Make sure `SECRET_KEY`, `ALGORITHM` (e.g., `HS256`), and `EXP_TIME` (e.g., `30`) are set in your `.env` file, and keep `SECRET_KEY` private—never commit it to Git.
+
+## Part 12 — Token-Based Authentication (Validate JWT)
+
+In this part, we verify incoming JWT tokens sent in the request `Authorization` header and expose `GET /user/is_auth` to confirm whether the caller is authenticated.
+
+### How Token Validation Works
+
+1. **Read the header** — Extract the token from `request.headers.get("authorization")` and strip the `Bearer ` prefix (`split(" ")[-1]`). Missing tokens raise `401 Unauthorized`.
+2. **Decode & verify signature** — Call `jwt.decode(...)` with `settings.SECRET_KEY` and `settings.ALGORITHM`. Tampered or malformed tokens trigger `InvalidTokenError`, returning `401 Unauthorized`.
+3. **Check expiry** — Compare the current UTC timestamp against the token's `exp` claim. Expired tokens raise `401 Unauthorized`.
+4. **Confirm user exists** — Query `user_table` using `_id` from the token payload. If the user is not found, raise `401 Unauthorized`; otherwise return the user (filtered through `UserResponseSchema`).
+
+### Files Updated in This Part
+
+- **`src/user/controllers.py`** — Adds `is_authenticated(request, db)` to validate the JWT header, expiry, and user record.
+- **`src/user/router.py`** — Exposes `GET /user/is_auth` (`200 OK`, `response_model=UserResponseSchema`) calling `controllers.is_authenticated(request, db)`.
+- **`src/utils/settings.py` & `.env.example`** — Ensure `SECRET_KEY`, `ALGORITHM`, and `EXP_TIME` are configured in `.env`.
+
+> **Heads-up (PyJWT v2+):** `jwt.decode` expects `algorithms=[settings.ALGORITHM]` (a list) as the `algorithms` parameter, rather than a plain string. Passing a string raises a `TypeError` in newer PyJWT versions.
+
+
+Lecture 19 video 20 Create Protected Routes - Secure Endpoints with Authentication in FastAPI
+
+Now, we want if our user is not logged in it should not edit or update any task.
+so now we are going to create the helper function for this and add this dependency in the particular route
+
+after creating this dependency we added that in all the routes associated in tasks

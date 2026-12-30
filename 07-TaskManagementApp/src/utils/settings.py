@@ -8,6 +8,10 @@ class Settings(BaseSettings):
 
     # PostgreSQL URL: postgresql://user:password@host:port/database_name
     DB_CONNECTION: str
+    # JWT configuration used to sign and verify authentication tokens
+    SECRET_KEY: str
+    ALGORITHM: str
+    EXP_TIME: int
 
 
 # Use this object anywhere you need a setting from .env.
