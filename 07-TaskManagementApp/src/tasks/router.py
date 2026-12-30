@@ -9,14 +9,14 @@ from src.user.models import UserModel
 
 task_routes = APIRouter(prefix="/tasks")
 
-# POST /tasks/create — validates request body and creates a new task.
+# POST /tasks/create — validates request body and creates a new task for the logged-in user.
 # Depends(get_db) provides a DB session; Depends(is_authenticated) requires a valid JWT.
 @task_routes.post("/create", response_model=TaskResponseSchema, status_code=status.HTTP_201_CREATED)
 def create_task(body:TaskSchema, db:Session = Depends(get_db), user: UserModel = Depends(is_authenticated)):
     return controllers.create_task(body, db, user)
 
 
-# GET /tasks/all_tasks — returns all tasks from the database.
+# GET /tasks/all_tasks — returns all tasks owned by the logged-in user.
 @task_routes.get("/all_tasks", response_model=List[TaskResponseSchema], status_code=status.HTTP_200_OK)
 def get_all_tasks(db:Session = Depends(get_db), user: UserModel = Depends(is_authenticated)):
     return controllers.get_tasks(db, user)
