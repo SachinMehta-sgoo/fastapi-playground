@@ -307,16 +307,22 @@ In this part, we connect task CRUD operations to the authenticated user so each 
 > - `get_one_task(task_id, db)` does not yet accept `user` or filter by `user_id`, so any logged-in user can still fetch another user's task by ID.
 > - `delete_task` has a minor type-hint typo: `one_task: UserModel` instead of `one_task: TaskModel`.
 
-Lecture 22 video 23 How to Send Emails in FastAPI - Complete Email Setup Guide
+## Part 16 — Sending Emails with `fastapi-mail`
 
-emailing to the users
-using fastapi mail
+In this part, we add email support using **`fastapi-mail`** to send a confirmation email when a new user registers.
 
-main.py is created under utils
+### Files Updated in This Part
 
-then we can reuse this function in user registraiton
+- **`src/utils/main.py`** — Configures SMTP and defines the reusable email helper:
+  - `conf = ConnectionConfig(...)` — SMTP server, port, TLS, and sender settings (configured here for Gmail on port `587` with `MAIL_STARTTLS = True`).
+  - `async def send_email(emails: List[str])` — Builds an HTML `MessageSchema` and sends it with `await FastMail(conf).send_message(message)`.
+- **`src/user/controllers.py`** — Imports `send_email` and makes `register(...)` `async` so it can `await send_email([new_user.email])` after saving the user.
+- **`src/user/router.py`** — Updates `POST /user/register` to `async def register(...)` and calls `await controllers.register(...)`.
 
-because email is async function it need await, so we have to add that in all the respective functions as well
+> **Heads-up:**
+> - `fastapi-mail` is not currently listed in `pyproject.toml`, so run `uv add fastapi-mail` in a fresh environment.
+> - `src/utils/main.py` uses placeholder SMTP credentials (`fastapi@gmail.com` / `app_password`). In a real app, move them into `.env` and load them via `src/utils/settings.py`—never commit real passwords.
+> - In the current codebase, `await send_email([new_user.email])` is commented out in favor of `BackgroundTasks` (covered in the next part).
 
 
 Lecture 23 video 24 Background Tasks in FastAPI - Run Your Heavy Tasks in Background

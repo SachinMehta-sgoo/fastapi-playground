@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 from typing import List
 
+# SMTP connection settings for sending emails (use .env via settings in production)
 conf = ConnectionConfig(
     MAIL_USERNAME = "fastapi@gmail.com",
     MAIL_PASSWORD = "app_password",
@@ -15,6 +16,7 @@ conf = ConnectionConfig(
     VALIDATE_CERTS = True
 )
 
+# Sends an HTML registration confirmation email to the provided recipient list
 async def send_email(emails: List[str]):
     html = """<p>Hi thanks for registration</p> """
 
