@@ -54,7 +54,7 @@ async def register(body:UserSchema, db:Session, bg_task:BackgroundTasks):
     db.commit()
     db.refresh(new_user)
 
-    # sending email
+    # Send registration confirmation email (moved to BackgroundTasks in Part 17)
     # await send_email([new_user.email])
     bg_task.add_task(send_email, [new_user.email])
     
