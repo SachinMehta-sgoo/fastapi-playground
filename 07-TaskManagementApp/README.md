@@ -237,35 +237,58 @@ In this part, we move the JWT validation logic into a reusable FastAPI dependenc
 > **Heads-up (PyJWT v2+):** Like in Part 12, `jwt.decode` in `src/utils/helpers.py` passes `settings.ALGORITHM` as a string; switch it to `algorithms=[settings.ALGORITHM]` if you hit a `TypeError` in newer PyJWT versions.
 
 
-Lecture 20 video 21  Implement Table Relationships - One-to-Many in FastAPI & SQLAlchemy
+## Part 14 — Table Relationships (One-to-Many) & Alembic Migrations
 
-Basically mapping the particular task with particular user
-Database relationship
-one to one
-one to many
-many to many
+In this part, we link each task to its owner using a **one-to-many** database relationship (`user_table` -> `users_tasks`) and use **Alembic** to alter the existing PostgreSQL table.
 
-For this first edit the task model
+### Database Relationship Types
 
-After the changes are done, we know that the engine in the main.py will not alter the table.
-So for alteration we need one migration tool, which is alembic
-so install via uv add alembic
-then we have to run 
+- **One-to-One** — One row in table A links to one row in table B.
+- **One-to-Many** — One user can own many tasks (used here).
+- **Many-to-Many** — Many rows in table A link to many rows in table B via a join table.
+
+### 1. Update the Task Model & DTO
+
+- **`src/tasks/models.py`** — Adds `user_id = Column(Integer, ForeignKey("user_table.id", ondelete="CASCADE"))` to `TaskModel`. `ondelete="CASCADE"` ensures a user's tasks are automatically removed if the user is deleted.
+- **`src/tasks/dtos.py`** — Adds `user_id: int | None = 0` to `TaskResponseSchema` so the owner ID is included in API responses.
+
+### 2. Run Schema Migrations with Alembic
+
+`Base.metadata.create_all(engine)` only creates new tables—it does **not** alter existing ones. Use **Alembic** to apply schema changes safely:
+
+```bash
+# Install Alembic
+uv add alembic
+
+# Initialize the migrations folder (creates alembic.ini and migrations/)
 alembic init migrations
-the migrations folder will be created. 
+```
 
-in the env.py we will configure our project details like db urls etc.
+Configure **`migrations/env.py`** to use the project's database URL and models:
 
-after all the changes are done to the env.py we have to run this command:
+- Import `settings`, `Base`, `UserModel`, and `TaskModel`.
+- Set `config.set_main_option("sqlalchemy.url", settings.DB_CONNECTION)`.
+- Set `target_metadata = Base.metadata`.
+
+Then generate and apply the migration:
+
+```bash
 alembic revision --autogenerate -m "add user_id to tasks"
 alembic upgrade head
+```
 
-that's it
+This creates the migration script in `migrations/versions/5bf79cebf6d7_add_user_id_to_tasks.py` and adds the `user_id` column and foreign key to `users_tasks`.
 
-so now we have to make sure whenever new task is created, we should add the user id as well
-there are 2 ways
-send user_id in payload? There is drawback any user and asign to any user
-secondly edit the router for the create task
+### 3. Assign `user_id` When Creating a Task
+
+There are two ways to attach `user_id` on `POST /tasks/create`:
+
+1. **Send `user_id` in the request payload** — *Unsafe*: any user could forge another user's ID and assign tasks to them.
+2. **Read `user.id` from the authenticated user (`Depends(is_authenticated)`)** — *Recommended*: pass `user` from `src/tasks/router.py` into `controllers.create_task(body, db, user)` and set `user_id=user.id`.
+
+> **Heads-up:**
+> - `alembic` is not currently listed in `pyproject.toml`, so run `uv add alembic` before running migration commands in a fresh environment.
+> - In `migrations/versions/5bf79cebf6d7_add_user_id_to_tasks.py`, the auto-generated `downgrade()` passes `None` as the foreign key constraint name to `op.drop_constraint(...)`. Give the constraint an explicit name if you plan to roll this migration back.
 
 Lecture 21 video 22 FastAPI User Association - Create Tasks for Logged-in Users
 
