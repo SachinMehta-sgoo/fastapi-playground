@@ -32,16 +32,13 @@ def get_tasks(db:Session, user:UserModel):
     return tasks
 
 
-# Fetches one task by its ID. Raises 404 if the task does not exist.
-def get_one_task(task_id: int, db: Session):
-    one_task = db.query(TaskModel).get(task_id)  # Look up row by primary key
+# Fetches one task by its ID for the logged-in user. Raises 404 if missing or not owned by the user.
+def get_one_task(task_id: int, db: Session, user: UserModel):
+    one_task = db.query(TaskModel).filter(TaskModel.id == task_id, TaskModel.user_id == user.id).first()
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
 
-    return {
-        "status": "Task Fetched Successfully",
-        "data": one_task
-    }
+    return one_task
 
 
 # Updates an existing task by ID. Raises 404 if not found.
