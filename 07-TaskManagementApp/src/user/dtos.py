@@ -15,3 +15,8 @@ class UserResponseSchema(BaseModel):
     id: int
     email: str
     mobile: str
+
+# Request schema: credentials required when logging in
+class LoginSchema(BaseModel):
+    username: str
+    password: str
