@@ -54,7 +54,7 @@ async def register(body:UserSchema, db:Session, bg_task:BackgroundTasks):
     db.commit()
     db.refresh(new_user)
 
-    # Send registration confirmation email (moved to BackgroundTasks in Part 17)
+    # Queue registration confirmation email after the HTTP response is sent
     # await send_email([new_user.email])
     bg_task.add_task(send_email, [new_user.email])
     
@@ -89,7 +89,7 @@ def is_authenticated(request: Request, db:Session):
         token = token.split(" ")[-1]
 
         # Decode and verify the token signature using the secret key and algorithm
-        data = jwt.decode(token, settings.SECRET_KEY, settings.ALGORITHM)
+        data = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
 
         user_id = data.get("_id")
         exp_time = data.get("exp")
