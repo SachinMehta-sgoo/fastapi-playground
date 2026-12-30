@@ -218,9 +218,20 @@ In this part, we verify incoming JWT tokens sent in the request `Authorization` 
 > **Heads-up (PyJWT v2+):** `jwt.decode` expects `algorithms=[settings.ALGORITHM]` (a list) as the `algorithms` parameter, rather than a plain string. Passing a string raises a `TypeError` in newer PyJWT versions.
 
 
-Lecture 19 video 20 Create Protected Routes - Secure Endpoints with Authentication in FastAPI
+## Part 13 — Protected Routes (Authentication Dependency)
 
-Now, we want if our user is not logged in it should not edit or update any task.
-so now we are going to create the helper function for this and add this dependency in the particular route
+In this part, we move the JWT validation logic into a reusable FastAPI dependency and protect all task endpoints so unauthenticated users cannot view, create, update, or delete tasks.
 
-after creating this dependency we added that in all the routes associated in tasks
+### Files Updated in This Part
+
+- **`src/utils/helpers.py`** — Defines `is_authenticated(request: Request, db: Session = Depends(get_db))` as a reusable dependency. It validates the `Authorization` Bearer JWT header, checks token expiration, and returns the authenticated `UserModel` (or raises `401 Unauthorized`).
+- **`src/tasks/router.py`** — Adds `user: UserModel = Depends(is_authenticated)` to every route under `/tasks`:
+  - `POST /tasks/create`
+  - `GET /tasks/all_tasks`
+  - `GET /tasks/one_task/{task_id}`
+  - `PUT /tasks/update_task/{task_id}`
+  - `DELETE /tasks/delete_task/{task_id}`
+
+> **Key takeaway:** Using FastAPI's `Depends(is_authenticated)` keeps auth logic in one place (`src/utils/helpers.py`) instead of repeating header/JWT checks inside every route or controller.
+
+> **Heads-up (PyJWT v2+):** Like in Part 12, `jwt.decode` in `src/utils/helpers.py` passes `settings.ALGORITHM` as a string; switch it to `algorithms=[settings.ALGORITHM]` if you hit a `TypeError` in newer PyJWT versions.
