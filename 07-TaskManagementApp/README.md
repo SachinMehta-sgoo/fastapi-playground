@@ -290,16 +290,22 @@ There are two ways to attach `user_id` on `POST /tasks/create`:
 > - `alembic` is not currently listed in `pyproject.toml`, so run `uv add alembic` before running migration commands in a fresh environment.
 > - In `migrations/versions/5bf79cebf6d7_add_user_id_to_tasks.py`, the auto-generated `downgrade()` passes `None` as the foreign key constraint name to `op.drop_constraint(...)`. Give the constraint an explicit name if you plan to roll this migration back.
 
-Lecture 21 video 22 FastAPI User Association - Create Tasks for Logged-in Users
+## Part 15 — User Association & Ownership Authorization
 
-User should only be able to see his own tasks not everyone's task
+In this part, we connect task CRUD operations to the authenticated user so each user can only create, view, update, and delete **their own** tasks.
 
-edit get_task in task controller
+### Files Updated in This Part
 
-Now, lets handle authorization
-the one user should not update anything to other user
+- **`src/tasks/router.py`** — Passes the authenticated `user: UserModel = Depends(is_authenticated)` into `create_task`, `get_tasks`, `update_task`, and `delete_task`.
+- **`src/tasks/controllers.py`** —
+  - **`create_task(body, db, user)`** — Sets `user_id = user.id` on the new `TaskModel` so every created task is tied to the logged-in user.
+  - **`get_tasks(db, user)`** — Filters tasks with `.filter(TaskModel.user_id == user.id).all()` so users only see their own tasks instead of everyone's.
+  - **`update_task(body, task_id, db, user)` & `delete_task(task_id, db, user)`** — Accept `user` so ownership can be checked before modifying or deleting a row (preventing one user from updating or deleting another user's task).
 
-and same we have to repeat it for delete
+> **Heads-up:** In the current `src/tasks/controllers.py`:
+> - `update_task` and `delete_task` accept `user: UserModel`, but do not yet check `if one_task.user_id != user.id:` to raise `HTTPException(403, ...)` (or `401`).
+> - `get_one_task(task_id, db)` does not yet accept `user` or filter by `user_id`, so any logged-in user can still fetch another user's task by ID.
+> - `delete_task` has a minor type-hint typo: `one_task: UserModel` instead of `one_task: TaskModel`.
 
 Lecture 22 video 23 How to Send Emails in FastAPI - Complete Email Setup Guide
 

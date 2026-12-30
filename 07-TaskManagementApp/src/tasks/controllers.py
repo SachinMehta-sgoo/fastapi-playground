@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from src.user.models import UserModel
 
 
-# Creates a new task row in PostgreSQL and returns it.
+# Creates a new task row in PostgreSQL owned by the logged-in user and returns it.
 def create_task(body:TaskSchema, db:Session, user:UserModel):
     data = body.model_dump()  # Convert Pydantic model to a Python dict
     new_task = TaskModel(title = data["title"], description = data["description"], is_completed = data["is_completed"], user_id = user.id)
@@ -21,9 +21,10 @@ def create_task(body:TaskSchema, db:Session, user:UserModel):
     return new_task
 
 
-# Fetches and returns all task rows from PostgreSQL.
+# Fetches and returns all task rows owned by the logged-in user.
 def get_tasks(db:Session, user:UserModel):
-    tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()  # Runs: SELECT * FROM users_tasks
+    # Equivalent to: SELECT * FROM users_tasks WHERE user_id = <user.id>
+    tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
     # return {
     #     "status": "All Tasks",
     #     "data": tasks
