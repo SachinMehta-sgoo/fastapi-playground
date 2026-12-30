@@ -235,3 +235,61 @@ In this part, we move the JWT validation logic into a reusable FastAPI dependenc
 > **Key takeaway:** Using FastAPI's `Depends(is_authenticated)` keeps auth logic in one place (`src/utils/helpers.py`) instead of repeating header/JWT checks inside every route or controller.
 
 > **Heads-up (PyJWT v2+):** Like in Part 12, `jwt.decode` in `src/utils/helpers.py` passes `settings.ALGORITHM` as a string; switch it to `algorithms=[settings.ALGORITHM]` if you hit a `TypeError` in newer PyJWT versions.
+
+
+Lecture 20 video 21  Implement Table Relationships - One-to-Many in FastAPI & SQLAlchemy
+
+Basically mapping the particular task with particular user
+Database relationship
+one to one
+one to many
+many to many
+
+For this first edit the task model
+
+After the changes are done, we know that the engine in the main.py will not alter the table.
+So for alteration we need one migration tool, which is alembic
+so install via uv add alembic
+then we have to run 
+alembic init migrations
+the migrations folder will be created. 
+
+in the env.py we will configure our project details like db urls etc.
+
+after all the changes are done to the env.py we have to run this command:
+alembic revision --autogenerate -m "add user_id to tasks"
+alembic upgrade head
+
+that's it
+
+so now we have to make sure whenever new task is created, we should add the user id as well
+there are 2 ways
+send user_id in payload? There is drawback any user and asign to any user
+secondly edit the router for the create task
+
+Lecture 21 video 22 FastAPI User Association - Create Tasks for Logged-in Users
+
+User should only be able to see his own tasks not everyone's task
+
+edit get_task in task controller
+
+Now, lets handle authorization
+the one user should not update anything to other user
+
+and same we have to repeat it for delete
+
+Lecture 22 video 23 How to Send Emails in FastAPI - Complete Email Setup Guide
+
+emailing to the users
+using fastapi mail
+
+main.py is created under utils
+
+then we can reuse this function in user registraiton
+
+because email is async function it need await, so we have to add that in all the respective functions as well
+
+
+Lecture 23 video 24 Background Tasks in FastAPI - Run Your Heavy Tasks in Background
+
+Import Backgroudtask from fastapi
