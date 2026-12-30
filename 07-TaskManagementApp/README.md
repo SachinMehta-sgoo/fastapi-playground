@@ -215,7 +215,7 @@ In this part, we verify incoming JWT tokens sent in the request `Authorization` 
 - **`src/user/router.py`** — Exposes `GET /user/is_auth` (`200 OK`, `response_model=UserResponseSchema`) calling `controllers.is_authenticated(request, db)`.
 - **`src/utils/settings.py` & `.env.example`** — Ensure `SECRET_KEY`, `ALGORITHM`, and `EXP_TIME` are configured in `.env`.
 
-> **Heads-up (PyJWT v2+):** `jwt.decode` expects `algorithms=[settings.ALGORITHM]` (a list) as the `algorithms` parameter, rather than a plain string. Passing a string raises a `TypeError` in newer PyJWT versions.
+> **Note (PyJWT v2+):** `jwt.decode` uses `algorithms=[settings.ALGORITHM]` (a list), which is required in newer PyJWT versions.
 
 
 ## Part 13 — Protected Routes (Authentication Dependency)
@@ -233,8 +233,6 @@ In this part, we move the JWT validation logic into a reusable FastAPI dependenc
   - `DELETE /tasks/delete_task/{task_id}`
 
 > **Key takeaway:** Using FastAPI's `Depends(is_authenticated)` keeps auth logic in one place (`src/utils/helpers.py`) instead of repeating header/JWT checks inside every route or controller.
-
-> **Heads-up (PyJWT v2+):** Like in Part 12, `jwt.decode` in `src/utils/helpers.py` passes `settings.ALGORITHM` as a string; switch it to `algorithms=[settings.ALGORITHM]` if you hit a `TypeError` in newer PyJWT versions.
 
 
 ## Part 14 — Table Relationships (One-to-Many) & Alembic Migrations
@@ -287,7 +285,6 @@ There are two ways to attach `user_id` on `POST /tasks/create`:
 2. **Read `user.id` from the authenticated user (`Depends(is_authenticated)`)** — *Recommended*: pass `user` from `src/tasks/router.py` into `controllers.create_task(body, db, user)` and set `user_id=user.id`.
 
 > **Heads-up:**
-> - `alembic` is not currently listed in `pyproject.toml`, so run `uv add alembic` before running migration commands in a fresh environment.
 > - In `migrations/versions/5bf79cebf6d7_add_user_id_to_tasks.py`, the auto-generated `downgrade()` passes `None` as the foreign key constraint name to `op.drop_constraint(...)`. Give the constraint an explicit name if you plan to roll this migration back.
 
 ## Part 15 — User Association & Ownership Authorization
@@ -300,11 +297,8 @@ In this part, we connect task CRUD operations to the authenticated user so each 
 - **`src/tasks/controllers.py`** —
   - **`create_task(body, db, user)`** — Sets `user_id = user.id` on the new `TaskModel` so every created task is tied to the logged-in user.
   - **`get_tasks(db, user)`** — Filters tasks with `.filter(TaskModel.user_id == user.id).all()` so users only see their own tasks instead of everyone's.
-  - **`update_task(body, task_id, db, user)` & `delete_task(task_id, db, user)`** — Accept `user` so ownership can be checked before modifying or deleting a row (preventing one user from updating or deleting another user's task).
-
-> **Heads-up:** In the current `src/tasks/controllers.py`:
-> - `update_task` and `delete_task` accept `user: UserModel`, but do not yet check `if one_task.user_id != user.id:` to raise `HTTPException(403, ...)` (or `401`).
-> - `delete_task` has a minor type-hint typo: `one_task: UserModel` instead of `one_task: TaskModel`.
+  - **`get_one_task(task_id, db, user)`** — Filters by both `TaskModel.id == task_id` and `TaskModel.user_id == user.id` so users cannot fetch another user's task by ID.
+  - **`update_task(body, task_id, db, user)` & `delete_task(task_id, db, user)`** — Check `if one_task.user_id != user.id:` and raise `403 Forbidden` before modifying or deleting a row, and return `one_task` / `None` directly to match their response models.
 
 ## Part 16 — Sending Emails with `fastapi-mail`
 
@@ -319,11 +313,24 @@ In this part, we add email support using **`fastapi-mail`** to send a confirmati
 - **`src/user/router.py`** — Updates `POST /user/register` to `async def register(...)` and calls `await controllers.register(...)`.
 
 > **Heads-up:**
-> - `fastapi-mail` is not currently listed in `pyproject.toml`, so run `uv add fastapi-mail` in a fresh environment.
 > - Email/SMTP settings are loaded from `.env` via `src/utils/settings.py`—see `.env.example` for the required `MAIL_*` keys (`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`). Never commit real passwords.
 > - In the current codebase, `await send_email([new_user.email])` is commented out in favor of `BackgroundTasks` (covered in the next part).
 
 
-Lecture 23 video 24 Background Tasks in FastAPI - Run Your Heavy Tasks in Background
+## Part 17 — Background Tasks in FastAPI
 
-Import Backgroudtask from fastapi
+In this part, we move email sending into a FastAPI **`BackgroundTasks`** job so `POST /user/register` responds immediately instead of waiting for the SMTP server.
+
+### Why Use Background Tasks?
+
+Heavy or slow operations (like sending emails, generating reports, or calling third-party APIs) shouldn't block the client's HTTP response. FastAPI's `BackgroundTasks` schedules the function to run **after** the response is returned.
+
+### Files Updated in This Part
+
+- **`src/user/router.py`** — Imports `BackgroundTasks` from `fastapi`, injects `bg_task: BackgroundTasks` into `POST /user/register`, and passes it to `controllers.register(body, db, bg_task)`.
+- **`src/user/controllers.py`** — Accepts `bg_task: BackgroundTasks` and replaces `await send_email([new_user.email])` with:
+  ```python
+  bg_task.add_task(send_email, [new_user.email])
+  ```
+
+> **Tip:** `bg_task.add_task(...)` works with both sync and `async` functions. Use it for lightweight post-response tasks; for heavy, retriable, or distributed workloads, consider a dedicated task queue (such as Celery, ARQ, or RQ).

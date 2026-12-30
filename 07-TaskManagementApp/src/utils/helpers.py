@@ -17,7 +17,7 @@ def is_authenticated(request: Request, db:Session = Depends(get_db)):
         token = token.split(" ")[-1]
 
         # Decode and verify the token signature using the secret key and algorithm
-        data = jwt.decode(token, settings.SECRET_KEY, settings.ALGORITHM)
+        data = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
 
         user_id = data.get("_id")
         exp_time = data.get("exp")

@@ -7,7 +7,7 @@ from src.user import controllers
 # All routes in this file will start with /user
 user_routes = APIRouter(prefix="/user")
 
-# POST /user/register — creates a new user and returns safe user data (no password)
+# POST /user/register — creates a new user, queues confirmation email in background, returns safe user data
 @user_routes.post("/register", response_model=UserResponseSchema, status_code=status.HTTP_201_CREATED)
 async def register(body: UserSchema, bg_task: BackgroundTasks, db:Session=Depends(get_db)):
     return await controllers.register(body, db, bg_task)

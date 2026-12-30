@@ -1,7 +1,7 @@
 from src.tasks.dtos import TaskSchema
 from sqlalchemy.orm import Session
 from src.tasks.models import TaskModel
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from src.user.models import UserModel
 
 
@@ -41,11 +41,13 @@ def get_one_task(task_id: int, db: Session, user: UserModel):
     return one_task
 
 
-# Updates an existing task by ID. Raises 404 if not found.
+# Updates an existing task by ID if owned by the logged-in user. Raises 404/403 otherwise.
 def update_task(body:TaskSchema, task_id: int, db: Session, user: UserModel):
-    one_task:TaskModel = db.query(TaskModel).get(task_id)
+    one_task: TaskModel = db.query(TaskModel).get(task_id)
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
+    if one_task.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to update this task")
 
     # one_task.title = body.title
     # one_task.description = body.description
@@ -60,21 +62,18 @@ def update_task(body:TaskSchema, task_id: int, db: Session, user: UserModel):
     db.commit()           # Save updated values to the database
     db.refresh(one_task)  # Reload the updated row from DB
 
-    return {
-        "status": "Task Updated Successfully",
-        "data": one_task
-    }
+    return one_task
 
 
-# Deletes a task by ID. Raises 404 if not found.
+# Deletes a task by ID if owned by the logged-in user. Raises 404/403 otherwise.
 def delete_task(task_id: int, db: Session, user: UserModel):
-    one_task:UserModel = db.query(TaskModel).get(task_id)
+    one_task: TaskModel = db.query(TaskModel).get(task_id)
     if not one_task:
         raise HTTPException(404, detail="Task ID is incorrect")
+    if one_task.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this task")
 
     db.delete(one_task)  # Mark the row for deletion
     db.commit()          # Permanently remove it from the database
 
-    return {
-        "status": "Task Deleted Successfully"
-    }
+    return None
