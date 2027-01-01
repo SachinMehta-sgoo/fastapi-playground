@@ -8,10 +8,15 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "alembic",
     "fastapi[standard]>=0.169.0",
+    "fastapi-mail",
     "psycopg2-binary>=2.9.13",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",
+    "jwt>=1.4.0",
+    "pyjwt>=2.15.1",
+    "pwdlib[argon2]>=0.4.2",
 ]
 
 [project.scripts]
