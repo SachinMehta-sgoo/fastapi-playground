@@ -28,7 +28,7 @@ def get_products(category: str | None = None, max_price: int | None = None):
         if category is not None and product["category"].lower() != category.lower():
             continue
 
-        if max_price is not None and product["price"] > max_price:
+        if max_price is not None and product["price"].lower() > max_price.lower():
             continue
 
         results.append(product)
